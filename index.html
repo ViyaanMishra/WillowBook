@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <meta name="theme-color" content="#172e35" />
+    <title>Willowbrook</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23172e35' stroke='%23ffdb87'/%3E%3Ctext x='20' y='30' font-size='29' text-anchor='middle' fill='%23ffdb87'%3E☀%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" /><link rel="stylesheet" href="valley.css" />
+  </head>
+  <body>
+    <main id="world">
+      <canvas
+        id="view"
+        aria-label="Use WASD to explore Willowbrook, E to mount or dismount the bicycle, and drag to orbit your character"
+      ></canvas>
+      <div id="loading" role="status">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <use href="#quarter" />
+          <use href="#quarter" transform="rotate(90 40 40)" />
+          <use href="#quarter" transform="rotate(180 40 40)" />
+          <use href="#quarter" transform="rotate(270 40 40)" />
+          <circle cx="40" cy="40" r="15" fill="url(#sun)" />
+        </svg>
+        <strong>Willowbrook</strong>
+        <small>Loading the village</small>
+        <progress
+          max="29"
+          value="1"
+          aria-label="Loading the village"
+        ></progress>
+      </div>
+    </main>
+    <header>
+      <svg viewBox="0 0 266 80" class="plaque" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="gold" x2="0" y2="1">
+            <stop stop-color="#fff1af" />
+            <stop offset=".32" stop-color="#efb653" />
+            <stop offset=".64" stop-color="#ffdb82" />
+            <stop offset="1" stop-color="#b27235" />
+          </linearGradient>
+          <linearGradient id="lake" x2=".2" y2="1">
+            <stop stop-color="#254954" />
+            <stop offset="1" stop-color="#102635" />
+          </linearGradient>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#fff9a7" />
+            <stop offset=".6" stop-color="#ffbe32" />
+            <stop offset="1" stop-color="#e87823" />
+          </linearGradient>
+          <path
+            id="board"
+            d="M42 6H242Q244 18 257 19V29L264 40L257 51V61Q244 62 242 74H42Z"
+          />
+          <path
+            id="ray"
+            d="M37.6 22L40 10L42.4 22L40 20.8Z"
+            fill="url(#sun)"
+            stroke="#f7c14c"
+            stroke-width=".7"
+          />
+          <g id="quarter">
+            <use href="#ray" />
+            <use href="#ray" transform="rotate(30 40 40)" />
+            <use href="#ray" transform="rotate(60 40 40)" />
+          </g>
+        </defs>
+        <use
+          href="#board"
+          fill="url(#lake)"
+          stroke="#432d22"
+          stroke-width="5"
+        />
+        <use href="#board" stroke="url(#gold)" stroke-width="2.5" />
+        <path
+          d="M55 10H239Q242 20 253 22V30L259 40L253 50V58Q242 60 239 70H55"
+          stroke="#eec273"
+          opacity=".63"
+        />
+        <path d="M244 40l4 -6 4 6 -4 6Z" fill="url(#gold)" />
+        <circle
+          cx="40"
+          cy="40"
+          r="38"
+          fill="#47332a"
+          stroke="#342219"
+          stroke-width="2"
+        />
+        <circle
+          cx="40"
+          cy="40"
+          r="36"
+          fill="url(#lake)"
+          stroke="url(#gold)"
+          stroke-width="3.6"
+        />
+        <circle cx="40" cy="40" r="32" stroke="#eab45a" />
+        <use href="#quarter" />
+        <use href="#quarter" transform="rotate(90 40 40)" />
+        <use href="#quarter" transform="rotate(180 40 40)" />
+        <use href="#quarter" transform="rotate(270 40 40)" />
+        <circle
+          cx="40"
+          cy="40"
+          r="16"
+          fill="url(#sun)"
+          stroke="#fff3a6"
+          stroke-width="1.3"
+        />
+        <path
+          d="M27 40Q29 28 41 27"
+          stroke="#fffbc4"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+        <g fill="#ffe57b" id="dots">
+          <circle cx="34" cy="16" r="1.2" />
+          <circle cx="46" cy="16" r="1.2" />
+        </g>
+        <use href="#dots" transform="rotate(60 40 40)" />
+        <use href="#dots" transform="rotate(120 40 40)" />
+        <use href="#dots" transform="rotate(180 40 40)" />
+        <use href="#dots" transform="rotate(240 40 40)" />
+        <use href="#dots" transform="rotate(300 40 40)" />
+      </svg>
+      <div class="heading">
+        <h1>Willowbrook</h1>
+        <div id="place" aria-live="polite">Stone Bridge</div>
+      </div>
+      <button
+        id="time"
+        aria-label="Summer day · Change time (T)"
+        title="Change time of day (T)"
+      ></button>
+    </header>
+    <div id="timeofday" hidden role="status"></div>
+    <aside>
+      <button id="photo" aria-label="Photo mode (P)">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+      </button>
+      <button id="map" aria-label="Village map (G)" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 5l6 -2 8 3 6 -2v15l-6 2 -8 -3 -6 2ZM8 3v15m8 -12v15" />
+        </svg>
+      </button>
+      <button id="fly" aria-pressed="false" aria-label="Aerial view">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 19L10 5L15 13L18 9L23 19ZM7 11l3 1 2-2M14 13l-2 3" />
+          <circle cx="18" cy="5" r="2" />
+        </svg>
+      </button>
+      <button id="wind" type="button" aria-label="Valley wind · Change wind (B)" data-force="1">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 8h8a3 3 0 1 0-3-3" />
+          <path d="M2 12h17a3 3 0 1 0-3-3" />
+          <path d="M5 16h9a3 3 0 1 1-3 3" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="sound"
+        aria-label="Turn sound on"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M12 4L6 9H3V15H6L12 20Z" fill="currentColor" />
+          <path class="off" d="M16 10L21 15M16 15L21 10" />
+          <path class="on" d="M16 8Q19 12 16 16M19 5Q25 12 19 19" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="expand"
+        aria-label="Enter fullscreen"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24">
+          <path class="off" d="M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15" />
+          <path class="on" d="M4 9H9V4 M15 4V9H20 M20 15H15V20 M9 20V15H4" />
+        </svg>
+      </button>
+    </aside>
+    <div id="guide">
+      <span><b>W A S D</b> Walk</span><i></i><span><b>Drag</b> Orbit</span><i></i
+      ><span class="wheel"><b>Scroll</b> Distance</span><i class="wheel"></i><span><b>G</b> Map</span><i></i><span><b>T</b> Time</span><i></i
+      ><span><b>Shift</b> Run</span><i></i><span><b>V</b> Aerial view</span>
+    </div>
+    <section id="cyclePanel" aria-label="Bicycle">
+      <div id="instruments" hidden>
+        <button id="hop" type="button" title="Bunny hop while moving (X)" aria-label="Bunny hop while moving (X)"><svg viewBox="0 0 24 24"><path d="M2 18h3M19 18h3M4 14Q12 -3 20 14M15 13l5 1 1-5"/></svg><span>Hop</span></button>
+        <button id="bell" title="Ring bicycle bell (C)" aria-label="Ring bicycle bell (C)">
+          <svg viewBox="0 0 24 24"><path d="M4 16h16M5 16c0-2 1.8-2.6 1.8-7A5.2 5.2 0 0 1 17.2 9c0 4.4 1.8 5 1.8 7M12 4V2M10 19q2 4 4 0"/></svg>
+        </button>
+        <div id="speed"><strong>0</strong><small>km/h</small><span id="hub" title="Automatic gear">I</span></div>
+      </div>
+      <button type="button" id="cycle" aria-pressed="false" title="Ride bicycle (E)">
+        <svg viewBox="0 0 36 26"><circle cx="7" cy="17.5" r="6"/><circle cx="29" cy="17.5" r="6"/>
+        <path d="M7 17.5 14 7h11l-7 10.5H7m11 0L13 4m-3 0h6m13 13.5L23.5 2h5q3 0 2 3"/></svg>
+        <span>Ride</span><kbd>E</kbd>
+      </button>
+    </section>
+    <div id="rideGuide"><b>W</b> Pedal　<b>A D</b> Steer　<b>S</b> Brake　<b>X</b> Hop　<b>Shift</b> Sprint　<b>C</b> Bell</div>
+    <div id="joystick"><div></div></div>
+    <button id="walking" hidden title="Stop walking"></button>
+    <dialog id="chart" aria-labelledby="chartTitle">
+      <div id="chartTitle">
+        <span id="count"></span>Valley atlas<button
+          id="closeChart"
+          aria-label="Close map"
+        >
+          ×
+        </button>
+      </div>
+      <div id="survey">
+        <canvas width="2112" height="1664" id="paper"></canvas>
+        <div id="marker"></div>
+      </div>
+      <div id="hint" role="status">Choose a destination to walk there</div>
+      <div id="directory"></div>
+    </dialog>
+    <section id="lens" hidden aria-label="Photography">
+      <button id="hour" aria-label="Change time of day">☀</button>
+      <button id="wider" aria-label="Zoom out">−</button>
+      <button id="take" aria-label="Take photograph"></button>
+      <button id="closer" aria-label="Zoom in">+</button>
+      <button id="exitLens" aria-label="Leave photo mode">×</button>
+    </section>
+    <dialog id="print" aria-label="Photo preview">
+      <canvas id="negative"></canvas>
+      <div>
+        <button id="again">Back</button><a id="raw" download>Save photo</a
+        ><a id="postcard" download>Save postcard</a>
+      </div>
+    </dialog>
+    <nav id="fieldbar" aria-label="Valley life">
+      <button data-screen="journal" title="Field journal (J)">Journal</button>
+      <button data-screen="bag" title="Travel bag (I)">Bag</button>
+      <button data-screen="pause" id="clockface" title="Settings (Esc)">11:00 · Clear</button>
+    </nav>
+    <button id="interact" hidden><span>Interact</span> <kbd>Q</kbd></button>
+    <div id="perf" hidden></div>
+    <dialog id="folio" aria-labelledby="folioTitle">
+      <div class="folio-top"><small id="balance"></small><button id="closeFolio" aria-label="Close">×</button></div>
+      <h2 id="folioTitle">Journal</h2><section id="entries"></section>
+    </dialog>
+    <script defer src="game.js"></script>
+  </body>
+</html>
